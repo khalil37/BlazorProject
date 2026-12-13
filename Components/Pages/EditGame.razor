@@ -1,0 +1,81 @@
+﻿@page "/editgame"
+@using System.Runtime.Versioning
+@inject NavigationManager NavigationManager
+@inject GamesClient gamesClient
+
+
+<PageTitle>Edit Game</PageTitle>
+<h3>Edit Game</h3>
+
+
+@if (genres is null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (genres.Length == 0)
+{
+    <p><em>No genres found.</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+
+            <EditForm Model="@game" FormName="editGame" OnSubmit="HandleSubmit">
+                <div class="mb-3">
+                    <label for="name">Name:</label>
+                    <InputText class="form-control" id="name" @bind-Value="game.Name" />
+                </div>
+                <div class="mb-3">
+                    <label for="genre">Genre</label>
+                    <InputSelect class="form-select" id="genre" @bind-Value="game.GenreId">
+                        <option value="">Select a genre</option>
+                        @foreach (var genre in genres)
+                        {
+                            <option value="@genre.Id">@genre.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="mb-3">
+                    <label for="price">Price</label>
+                    <InputNumber class="form-control" id="price" @bind-Value="game.Price" />
+                </div>
+                <div class="mb-3">
+                    <label for="releaseDate">Release Date</label>
+                    <InputDate class="form-control" id="releaseDate" @bind-Value="game.ReleaseDate" />
+                </div>
+   
+                <button type="submit" class="btn btn-primary">Submit</button>
+                <a class = "btn btn=secondary" href="/"> Cancel</a>
+            </EditForm>
+            
+        </div>
+    </div>
+
+}
+@code {
+    [SupplyParameterFromForm]
+    private GameDetails game { get; set; } = new()
+    {
+        Name = string.Empty,
+        ReleaseDate = DateOnly.FromDateTime(DateTime.UtcNow)
+    };
+
+    private GenresClient genresClient = new();
+
+   
+
+    private Genre[]? genres;
+
+    protected override void OnInitialized()
+    {
+        genres = genresClient.GetGenres();
+    }
+
+    private void HandleSubmit()
+    {
+      gamesClient.AddGame(game);
+      NavigationManager.NavigateTo("/");
+    }
+
+}

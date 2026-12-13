@@ -1,0 +1,54 @@
+﻿@page "/"
+@inject GamesClient Client
+
+<PageTitle>Game Catalog</PageTitle>
+
+<div class="mt-2"> 
+    <a class="btn btn-primary" href="/editgame">Add Game</a>
+</div>
+
+@if (games is null){
+    <p><em>Loading...</em></p>
+}
+else if (games.Length == 0)
+{
+    <p><em>No games found.</em></p>
+}
+else
+{
+  
+    <table class="table table-striped table-bordered table-hover mt-3">
+        <thead data-bs-theme="dark">
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Genre</th>
+                <th class="text-end">Price</th>
+                <th>Release Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var game in games)
+            {
+                <tr>
+                    <td>@game.Id</td>
+                    <td>@game.Name</td>
+                    <td>@game.Genre</td>
+                    <td class="text-end">@game.Price.ToString("C")</td>
+                    <td>@game.ReleaseDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    
+    private GameSummary[]? games;
+
+    protected override void OnInitialized()
+    {
+        games = Client.GetGames();
+    }
+}
+
