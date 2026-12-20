@@ -86,3 +86,4 @@ C:\Users\Khalil\Documents\Projects\C# Learning\blazor\BlazorApp3.empty\obj\Debug
 C:\Users\Khalil\Documents\Projects\C# Learning\blazor\BlazorApp3.empty\obj\Debug\net10.0\BlazorApp3.empty.pdb
 C:\Users\Khalil\Documents\Projects\C# Learning\blazor\BlazorApp3.empty\obj\Debug\net10.0\BlazorApp3.empty.genruntimeconfig.cache
 C:\Users\Khalil\Documents\Projects\C# Learning\blazor\BlazorApp3.empty\obj\Debug\net10.0\ref\BlazorApp3.empty.dll
+C:\Users\Khalil\Documents\Projects\C# Learning\blazor\BlazorApp3.empty\obj\Debug\net10.0\BlazorApp3.empty.sourcelink.json

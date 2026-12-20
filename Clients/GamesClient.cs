@@ -17,10 +17,9 @@ public class GamesClient
     public GameSummary[] GetGames() => [..games]; // [..games] creates a copy of the games list and returns it as an array since the return type is GameSummary[].
 
     public void AddGame(GameDetails gameDetails)
-    {  
+    {
         var newId = games.Max(g => g.Id) + 1;
-        ArgumentException.ThrowIfNullOrWhiteSpace(gameDetails.GenreId);
-        var genre = genres.Single(genre => genre.Id == int.Parse(gameDetails.GenreId));
+        Genre genre = GetGenreById(gameDetails.GenreId);
         var gameSummary = new GameSummary
         {
             Id = newId,
@@ -30,5 +29,50 @@ public class GamesClient
             ReleaseDate = gameDetails.ReleaseDate
         };
         games.Add(gameSummary);
+    }
+
+    public GameDetails GetGame(int id)
+    {
+        GameSummary game = GetGameSummaryById(id);
+
+        var genre = genres.Single(genre => String.Equals(genre.Name, game.Genre, StringComparison.OrdinalIgnoreCase));
+        return new GameDetails
+        {
+            Id = game.Id,
+            Name = game.Name,
+            GenreId = genre.Id.ToString(),
+            Price = game.Price,
+            ReleaseDate = game.ReleaseDate
+        };
+    }
+
+    public void UpdateGame(GameDetails updatedGame)
+    {
+        GameSummary existingGame = GetGameSummaryById(updatedGame.Id);
+        Genre genre = GetGenreById(updatedGame.GenreId);
+
+        existingGame.Name = updatedGame.Name;
+        existingGame.Genre = genre.Name;
+        existingGame.Price = updatedGame.Price;
+        existingGame.ReleaseDate = updatedGame.ReleaseDate;
+    }
+
+    public void DeleteGame(int id)
+    {
+        GameSummary game = GetGameSummaryById(id);
+        games.Remove(game);
+    }
+
+    private GameSummary GetGameSummaryById(int id)
+    {
+        GameSummary? game = games.Find(game => game.Id == id);
+        ArgumentNullException.ThrowIfNull(game);
+        return game;
+    }
+
+    private Genre GetGenreById(String? id)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return genres.Single(genre => genre.Id == int.Parse(id));
     }
 }

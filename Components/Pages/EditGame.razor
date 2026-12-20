@@ -1,14 +1,18 @@
 ﻿@page "/editgame"
+@page "/editgame/{Id:int}"
+
+
 @using System.Runtime.Versioning
 @inject NavigationManager NavigationManager
-@inject GamesClient gamesClient
+@inject GamesClient GamesClient
+@inject GenresClient GenresClient
 
 
-<PageTitle>Edit Game</PageTitle>
-<h3>Edit Game</h3>
+<PageTitle>@Title</PageTitle>
+<h3>@Title</h3>
 
 
-@if (genres is null)
+@if (genres is null || game is null)
 {
     <p><em>Loading...</em></p>
 }
@@ -21,10 +25,13 @@ else
     <div class="row">
         <div class="col-md-4">
 
-            <EditForm Model="@game" FormName="editGame" OnSubmit="HandleSubmit">
+            <EditForm Model="@game" FormName="editGame" OnValidSubmit="HandleSubmit">
+                <DataAnnotationsValidator/>
+                <ValidationSummary />
                 <div class="mb-3">
                     <label for="name">Name:</label>
                     <InputText class="form-control" id="name" @bind-Value="game.Name" />
+                    <ValidationMessage For = "() => game.Name" />
                 </div>
                 <div class="mb-3">
                     <label for="genre">Genre</label>
@@ -35,10 +42,12 @@ else
                             <option value="@genre.Id">@genre.Name</option>
                         }
                     </InputSelect>
+                    <ValidationMessage For = "() => game.GenreId" />
                 </div>
                 <div class="mb-3">
                     <label for="price">Price</label>
                     <InputNumber class="form-control" id="price" @bind-Value="game.Price" />
+                    <ValidationMessage For = "() => game.Price" />
                 </div>
                 <div class="mb-3">
                     <label for="releaseDate">Release Date</label>
@@ -46,7 +55,8 @@ else
                 </div>
    
                 <button type="submit" class="btn btn-primary">Submit</button>
-                <a class = "btn btn=secondary" href="/"> Cancel</a>
+                <a class = "btn btn=secondary"
+                   href="/"> Cancel</a>
             </EditForm>
             
         </div>
@@ -54,28 +64,63 @@ else
 
 }
 @code {
-    [SupplyParameterFromForm]
-    private GameDetails game { get; set; } = new()
-    {
-        Name = string.Empty,
-        ReleaseDate = DateOnly.FromDateTime(DateTime.UtcNow)
-    };
 
-    private GenresClient genresClient = new();
+    private string Title = String.Empty;
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private GameDetails? game { get; set; }
+
+ 
 
    
 
     private Genre[]? genres;
 
+    protected override void OnParametersSet()
+    {
+        if (game is not null)
+        {
+            return;
+        }
+        if (Id is not null)
+        {
+            game = GamesClient.GetGame(Id.Value);
+            Title = $"Edit {game.Name}";
+        }
+        else
+        {
+            game = new GameDetails
+            {
+                Name = string.Empty,
+                ReleaseDate = DateOnly.FromDateTime(DateTime.UtcNow)
+            };
+            Title = "New Game";
+        }
+
+    }
+
+
     protected override void OnInitialized()
     {
-        genres = genresClient.GetGenres();
+        genres = GenresClient.GetGenres();
     }
 
     private void HandleSubmit()
     {
-      gamesClient.AddGame(game);
-      NavigationManager.NavigateTo("/");
+        ArgumentNullException.ThrowIfNull(game);
+        if (Id is null)
+        {
+            GamesClient.AddGame(game);
+        }
+        else
+        {
+            game.Id = Id.Value;
+            GamesClient.UpdateGame(game);
+        }
+        NavigationManager.NavigateTo("/");
     }
 
 }
